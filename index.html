@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b2226">
+<title>SAKISHI ตอกบัตร</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== ต้องแก้ 2 บรรทัดใน <script> ด้านล่าง: LIFF_ID และ API_URL =====
+   ถ้ายังไม่ได้แก้ หน้านี้จะเปิดเป็น "โหมดตัวอย่าง" ให้ดูหน้าตาได้ */
+:root{
+  --bg:#f7f1e8;--card:#fffdf9;--ink:#2b1e1a;--ink2:#4d3d36;--mute:#8c7d72;--line:#ece3d6;
+  --band:#7b2226;--band2:#5f191c;--cream:#fbf3e8;--wine:#8c2a2c;--brown:#3e2c25;
+  --ok:#5b7c67;--okbg:#e8efe9;--okink:#3d5a47;
+  --red:#8c2a2c;--redbg:#f6e6e2;--redink:#7b2226;
+  --tan:#c3a47a;--tanbg:#f3eadc;
+  --r:22px;--shadow:0 1px 2px rgba(30,25,20,.04),0 8px 24px rgba(30,25,20,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- top band ---------- */
+.top{background-color:var(--band);background-image:radial-gradient(circle at 50% 100%,transparent 9px,rgba(255,255,255,.05) 10px,rgba(255,255,255,.05) 11px,transparent 12px,transparent 15px,rgba(255,255,255,.05) 16px,rgba(255,255,255,.05) 17px,transparent 18px),linear-gradient(180deg,var(--band),var(--band2));background-size:36px 18px,100% 100%;color:var(--cream);padding:calc(18px + env(safe-area-inset-top)) 20px 64px;position:relative;overflow:hidden}
+.sakura{position:absolute;right:-18px;top:calc(6px + env(safe-area-inset-top));width:150px;opacity:.9;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.logo{width:54px;height:54px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 3px rgba(251,243,232,.25);flex:none;display:block}
+.brand b{display:block;font-size:13px;color:#e9cfc0;font-weight:600}
+.brand span{display:block;font-size:19px;font-weight:600}
+.today{margin-top:22px;position:relative;z-index:1}
+.today .d{font-size:14px;color:#ecd6c8}
+.clock{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:6px}
+.clock small{font-size:22px;font-weight:500;color:#d9b9a8;margin-left:4px}
+
+main{max-width:520px;margin:-44px auto 0;padding:0 16px;display:grid;gap:14px;position:relative;z-index:2}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.h{font-size:13px;color:var(--mute);font-weight:500;margin:0 0 10px}
+
+/* ---------- status card ---------- */
+.status{display:flex;align-items:center;gap:14px}
+.ring{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--tanbg);color:var(--ink2)}
+.ring.ok{background:var(--okbg);color:var(--ok)}.ring.done{background:#eeebe6;color:var(--mute)}
+.status b{display:block;font-size:18px}
+.status span{font-size:14px;color:var(--mute)}
+.times{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.times div{background:var(--bg);border-radius:14px;padding:10px 12px}
+.times i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.times b{font-size:20px;font-variant-numeric:tabular-nums}
+
+/* ---------- location ---------- */
+.loc{display:flex;align-items:center;gap:14px}
+.radar{width:64px;height:64px;border-radius:50%;flex:none;position:relative;background:radial-gradient(circle,var(--okbg) 0 30%,transparent 31%),radial-gradient(circle,rgba(91,124,103,.10) 0 62%,transparent 63%),radial-gradient(circle,rgba(91,124,103,.06) 0 100%)}
+.radar::before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #fff}
+.radar.scan::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);animation:ping 1.4s ease-out infinite}
+.radar.far{background:radial-gradient(circle,var(--redbg) 0 30%,transparent 31%),radial-gradient(circle,rgba(176,79,63,.08) 0 100%)}
+.radar.far::before{background:var(--red)}
+@keyframes ping{from{transform:scale(.3);opacity:1}to{transform:scale(1);opacity:0}}
+.loc b{display:block;font-size:16px}.loc span{font-size:14px;color:var(--mute)}
+
+/* ---------- punch buttons ---------- */
+.punch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pb{min-height:118px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:600;color:#fff;transition:transform .12s,opacity .2s;box-shadow:var(--shadow)}
+.pb:active{transform:scale(.97)}
+.pb.in{background:var(--wine)}.pb.out{background:var(--brown)}
+.pb:disabled{background:#e7e2da;color:#a59e95;box-shadow:none}
+.pb svg{width:30px;height:30px}
+
+/* ---------- history ---------- */
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sum b{font-size:28px}.sum span{color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row .dd{width:46px;text-align:center;flex:none}
+.row .dd b{display:block;font-size:20px;line-height:1}.row .dd i{font-style:normal;font-size:12px;color:var(--mute)}
+.row .tt{flex:1;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--tanbg);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--okink)}.chip.red{background:var(--redbg);color:var(--redink)}
+.empty{color:var(--mute);text-align:center;padding:18px 0 6px}
+
+/* ---------- leave form ---------- */
+form{display:grid;gap:12px}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute);font-weight:500}
+input,select{min-height:52px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg);font-size:16px;width:100%;appearance:none}
+input:focus,select:focus{outline:2px solid var(--tan);outline-offset:1px;background:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{min-height:52px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--wine);color:var(--cream);border-color:var(--wine)}
+.primary{min-height:56px;border-radius:16px;background:var(--wine);color:var(--cream);font-weight:600;font-size:17px}
+.primary:disabled{opacity:.5}
+
+/* ---------- bottom nav ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;font-size:12px;color:var(--mute);border-radius:14px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--ink);font-weight:600}
+nav button[aria-current=page] svg{color:var(--wine)}
+
+/* ---------- sheet / toast ---------- */
+.sheet{position:fixed;inset:0;background:rgba(20,18,16,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10;animation:fade .2s}
+.sheet .box{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:28px 22px calc(22px + env(safe-area-inset-bottom));text-align:center;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet .ic{width:72px;height:72px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--okbg);color:var(--ok)}
+.sheet .ic.red{background:var(--redbg);color:var(--red)}
+.sheet .ic svg{width:36px;height:36px}
+.sheet h3{margin:0;font-size:22px}
+.sheet p{margin:6px 0 20px;color:var(--mute)}
+.sheet .big{font-size:48px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin:4px 0 0}
+.sheet .primary{width:100%}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.skel{background:linear-gradient(90deg,#eee9e1 25%,#f6f2ec 50%,#eee9e1 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:8px;color:transparent!important}
+@keyframes sh{to{background-position:-200% 0}}
+.demo{font-size:12px;text-align:center;color:var(--mute)}
+.notice{background:var(--tanbg);border-radius:var(--r);padding:16px 18px;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <svg class="sakura" viewBox="0 0 150 110" aria-hidden="true"><path d="M150 18 C120 30 96 44 70 70 M104 40 C96 26 88 20 78 16 M84 56 C70 52 58 56 48 64" stroke="#3a1a17" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/><g fill="#d9575a" opacity=".85"><g transform="translate(74 18)"><circle r="5" cx="0" cy="-6"/><circle r="5" cx="6" cy="-2"/><circle r="5" cx="4" cy="5"/><circle r="5" cx="-4" cy="5"/><circle r="5" cx="-6" cy="-2"/></g><g transform="translate(46 64) scale(.8)"><circle r="5" cx="0" cy="-6"/><circle r="5" cx="6" cy="-2"/><circle r="5" cx="4" cy="5"/><circle r="5" cx="-4" cy="5"/><circle r="5" cx="-6" cy="-2"/></g><circle cx="110" cy="44" r="4"/><circle cx="128" cy="26" r="3.5"/></g><g fill="#f6d9a8"><circle cx="74" cy="18" r="2"/><circle cx="46" cy="64" r="1.6"/></g></svg>
+  <div class="brand">
+    <img class="logo" alt="ซากิชิ" src="data:image/webp;base64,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">
+    <div><b>ซากิชิ · ระบบพนักงาน</b><span id="who">กำลังโหลด…</span></div>
+  </div>
+  <div class="today">
+    <div class="d" id="date"></div>
+    <div class="clock" id="clock">--:--</div>
+  </div>
+</header>
+
+<main>
+  <div class="notice" id="notice" hidden></div>
+
+  <!-- ===== หน้า ตอกบัตร ===== -->
+  <section id="v-punch" class="view" style="display:grid;gap:14px">
+    <div class="card">
+      <div class="status">
+        <div class="ring" id="ring"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div><b id="stTitle" class="skel">กำลังโหลด</b><span id="stSub"></span></div>
+      </div>
+      <div class="times">
+        <div><i>เข้างาน</i><b id="tin">–</b></div>
+        <div><i>ออกงาน</i><b id="tout">–</b></div>
+        <div><i>ทำงานแล้ว</i><b id="tdur">–</b></div>
+      </div>
+    </div>
+
+    <div class="card loc">
+      <div class="radar" id="radar"></div>
+      <div><b id="locTitle">ตำแหน่งจะเช็กตอนกดปุ่ม</b><span id="locSub">ต้องอยู่ในระยะ 150 ม. รอบโรงงาน</span></div>
+    </div>
+
+    <div class="punch">
+      <button class="pb in" id="bin" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+        เข้างาน
+      </button>
+      <button class="pb out" id="bout" type="button" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        ออกงาน
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== หน้า แจ้งลา ===== -->
+  <section id="v-leave" class="view" hidden>
+    <div class="card">
+      <p class="h">แจ้งลา</p>
+      <form id="leavef">
+        <label>วันที่ลา<input type="date" id="ldate" required></label>
+        <div><p class="h" style="margin-bottom:6px">ประเภท</p>
+          <div class="seg" id="ltype">
+            <button type="button" data-v="sick" aria-pressed="true">ลาป่วย</button>
+            <button type="button" data-v="biz" aria-pressed="false">ลากิจ</button>
+            <button type="button" data-v="vac" aria-pressed="false">ลาพักร้อน</button>
+          </div>
+        </div>
+        <label>หมายเหตุ<input id="lnote" maxlength="100" placeholder="ไม่ใส่ก็ได้"></label>
+        <button class="primary" type="submit" id="lsend">ส่งใบลา</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== หน้า ประวัติ ===== -->
+  <section id="v-hist" class="view" hidden>
+    <div class="card">
+      <div class="sum"><span>เดือนนี้มาทำงาน</span><b><span id="mdays" style="font-size:28px;color:var(--ink)">0</span> <span>วัน</span></b></div>
+      <div id="hist"></div>
+    </div>
+  </section>
+
+  <p class="demo" id="demo" hidden>โหมดตัวอย่าง · ข้อมูลในหน้านี้ไม่ใช่ของจริง</p>
+</main>
+
+<nav aria-label="เมนู">
+  <button type="button" data-v="v-punch" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ตอกบัตร</button>
+  <button type="button" data-v="v-leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>แจ้งลา</button>
+  <button type="button" data-v="v-hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>ประวัติ</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <div class="ic" id="shIc"></div>
+    <h3 id="shT"></h3>
+    <div class="big" id="shBig"></div>
+    <p id="shP"></p>
+    <button class="primary" type="button" id="shOk">ตกลง</button>
+  </div>
+</div>
+
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+{
+const LIFF_ID = 'ใส่ LIFF ID ตรงนี้';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxU7MJUXtoIKfRqc8MfFGS-qwFME2aIQyu-nJ8bNaVsAZGI6KbyjR95CKr0IE6lQl3vIQ/exec';
+
+const DEMO = LIFF_ID.includes('ใส่') || typeof liff === 'undefined';
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const DAY = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const ICON = {
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+  err: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+let busy = false, state = null, leaveType = 'sick';
+
+/* ---------- clock ---------- */
+function tick() {
+  const d = new Date();
+  $('#clock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes()) + '<small>' + pad(d.getSeconds()) + '</small>';
+  $('#date').textContent = 'วัน' + DAY[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + (d.getFullYear() + 543);
+  if (state && state.today && state.today.in && !state.today.out) $('#tdur').textContent = dur(state.today.in, pad(d.getHours()) + ':' + pad(d.getMinutes()));
+}
+const mins = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+function dur(a, b) { const m = Math.max(0, mins(b) - mins(a)); return Math.floor(m / 60) + ':' + pad(m % 60); }
+
+/* ---------- views ---------- */
+function go(id) {
+  for (const s of document.querySelectorAll('.view')) s.hidden = s.id !== id;
+  for (const b of document.querySelectorAll('nav button')) {
+    if (b.dataset.v === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); });
+
+function sheet(kind, title, big, text) {
+  $('#shIc').className = 'ic' + (kind === 'err' ? ' red' : '');
+  $('#shIc').innerHTML = kind === 'err' ? ICON.err : ICON.ok;
+  $('#shT').textContent = title; $('#shBig').textContent = big || ''; $('#shBig').hidden = !big; $('#shP').textContent = text || '';
+  $('#sheet').hidden = false; $('#shOk').focus();
+}
+$('#shOk').addEventListener('click', () => $('#sheet').hidden = true);
+
+function notice(text) { const n = $('#notice'); n.textContent = text || ''; n.hidden = !text; }
+
+/* ---------- render ---------- */
+function render(res) {
+  state = res;
+  if (res.nick) $('#who').textContent = 'สวัสดี คุณ' + res.nick;
+  const t = res.today || {};
+  const ring = $('#ring'), title = $('#stTitle'), sub = $('#stSub');
+  title.classList.remove('skel');
+  if (!t.in) { ring.className = 'ring'; title.textContent = 'ยังไม่ได้เข้างาน'; sub.textContent = 'กดปุ่มเข้างานเมื่อถึงโรงงาน'; }
+  else if (!t.out) { ring.className = 'ring ok'; title.textContent = 'กำลังทำงาน'; sub.textContent = 'เข้างานเมื่อ ' + t.in + ' น.'; }
+  else { ring.className = 'ring done'; title.textContent = 'เลิกงานแล้ว'; sub.textContent = 'ขอบคุณที่ตั้งใจทำงานวันนี้'; }
+  $('#tin').textContent = t.in || '–'; $('#tout').textContent = t.out || '–';
+  $('#tdur').textContent = t.in ? dur(t.in, t.out || (() => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); })()) : '–';
+  $('#bin').disabled = busy || !!t.in; $('#bout').disabled = busy || !t.in || !!t.out;
+
+  $('#mdays').textContent = res.monthDays || 0;
+  const h = $('#hist'); h.textContent = '';
+  const list = res.recent || [];
+  if (!list.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'ยังไม่มีบันทึกเดือนนี้'; h.appendChild(e); }
+  for (const r of list) {
+    const row = document.createElement('div'); row.className = 'row';
+    const dd = document.createElement('div'); dd.className = 'dd';
+    const b = document.createElement('b'); b.textContent = Number(r.date.slice(8));
+    const i = document.createElement('i'); i.textContent = MON[Number(r.date.slice(5, 7)) - 1];
+    dd.append(b, i);
+    const tt = document.createElement('div'); tt.className = 'tt'; tt.textContent = (r.in || '–') + '  →  ' + (r.out || '–');
+    const c = document.createElement('span'); c.className = 'chip' + (r.out ? ' ok' : '');
+    c.textContent = r.in && r.out ? dur(r.in, r.out) + ' ชม.' : (r.in ? 'ยังไม่ออก' : '');
+    row.append(dd, tt, c); h.appendChild(row);
+  }
+}
+
+function setLoc(kind, title, subText) {
+  $('#radar').className = 'radar' + (kind === 'scan' ? ' scan' : kind === 'far' ? ' far' : '');
+  $('#locTitle').textContent = title; $('#locSub').textContent = subText;
+}
+
+/* ---------- api ---------- */
+async function api(body) {
+  if (DEMO) return demoApi(body);
+  body.idToken = liff.getIDToken();
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+  return r.json();
+}
+
+function getPos() {
+  if (DEMO) return Promise.resolve({ coords: { latitude: 15.70661, longitude: 100.1169, accuracy: 12 } });
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no(new Error('มือถือนี้อ่านตำแหน่งไม่ได้'));
+    navigator.geolocation.getCurrentPosition(ok, e => no(new Error(
+      e.code === 1 ? 'ยังไม่ได้อนุญาตให้ LINE ใช้ตำแหน่ง ไปที่ ตั้งค่ามือถือ › LINE › ตำแหน่ง แล้วเลือก "ขณะใช้แอป"' : 'อ่านตำแหน่งไม่ได้ ลองเปิด GPS แล้วกดใหม่')),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+}
+
+async function punch(action) {
+  if (busy) return; busy = true; $('#bin').disabled = $('#bout').disabled = true;
+  setLoc('scan', 'กำลังเช็กตำแหน่ง…', 'รอสักครู่ ประมาณ 2–5 วินาที');
+  try {
+    const p = await getPos();
+    setLoc('scan', 'กำลังบันทึก…', 'ส่งข้อมูลไปที่ระบบ');
+    const res = await api({ action, lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy });
+    busy = false;
+    if (res.ok) {
+      render(res);
+      setLoc('ok', 'อยู่ในโรงงาน', 'ห่างจุดตอกบัตร ' + res.dist + ' เมตร');
+      const t = res.today || {};
+      sheet('ok', action === 'in' ? 'เข้างานเรียบร้อย' : 'ออกงานเรียบร้อย', action === 'in' ? t.in : t.out, action === 'in' ? 'ขอให้วันนี้เป็นวันที่ดีนะครับ' : 'วันนี้ทำงาน ' + dur(t.in, t.out) + ' ชั่วโมง เดินทางปลอดภัยครับ');
+    } else {
+      if (res.far) setLoc('far', 'อยู่นอกพื้นที่โรงงาน', 'ห่าง ' + res.dist + ' เมตร (ต้องไม่เกิน 150)');
+      else setLoc('', 'ตำแหน่งจะเช็กตอนกดปุ่ม', 'ต้องอยู่ในระยะ 150 ม. รอบโรงงาน');
+      sheet('err', 'บันทึกไม่ได้', '', res.error);
+      if (state) render(state);
+    }
+  } catch (e) {
+    busy = false; setLoc('', 'ตำแหน่งจะเช็กตอนกดปุ่ม', 'ต้องอยู่ในระยะ 150 ม. รอบโรงงาน');
+    sheet('err', 'บันทึกไม่ได้', '', e.message || 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');
+    if (state) render(state);
+  }
+}
+$('#bin').addEventListener('click', () => punch('in'));
+$('#bout').addEventListener('click', () => punch('out'));
+
+/* ---------- leave ---------- */
+$('#ltype').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; leaveType = b.dataset.v;
+  for (const x of $('#ltype').children) x.setAttribute('aria-pressed', x === b);
+});
+$('#leavef').addEventListener('submit', async e => {
+  e.preventDefault(); $('#lsend').disabled = true;
+  try {
+    const res = await api({ action: 'leave', date: $('#ldate').value, type: leaveType, note: $('#lnote').value.trim() });
+    if (res.ok) { render(res); $('#lnote').value = ''; sheet('ok', 'ส่งใบลาแล้ว', '', res.message); }
+    else sheet('err', 'ส่งไม่สำเร็จ', '', res.error);
+  } catch (err) { sheet('err', 'ส่งไม่สำเร็จ', '', 'ลองใหม่อีกครั้ง'); }
+  $('#lsend').disabled = false;
+});
+
+/* ---------- demo data (ใช้เฉพาะตอนยังไม่ได้ใส่ LIFF_ID) ---------- */
+const demo = { nick: 'นิด', today: {}, monthDays: 11, recent: [
+  { date: '2026-12-14', in: '08:12', out: '17:45' }, { date: '2026-12-13', in: '07:50', out: '17:05' },
+  { date: '2026-12-12', in: '07:55', out: '17:00' }, { date: '2026-12-11', in: '07:48', out: '17:30' } ] };
+function demoApi(b) {
+  const d = new Date(), now = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  return new Promise(r => setTimeout(() => {
+    if (b.action === 'in') { demo.today = { in: now }; demo.monthDays++; return r({ ok: true, dist: 24, ...demo }); }
+    if (b.action === 'out') { demo.today.out = now; return r({ ok: true, dist: 18, ...demo }); }
+    if (b.action === 'leave') return r({ ok: true, message: 'แจ้งลาวันที่ ' + Number(b.date.slice(8)) + ' แล้ว', ...demo });
+    r({ ok: true, ...demo });
+  }, 700));
+}
+
+/* ---------- start ---------- */
+(async () => {
+  tick(); setInterval(tick, 1000);
+  const d = new Date(); $('#ldate').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  try {
+    if (DEMO) { $('#demo').hidden = false; }
+    else {
+      await liff.init({ liffId: LIFF_ID });
+      if (!liff.isLoggedIn()) { liff.login(); return; }
+    }
+    const res = await api({ action: 'status' });
+    if (res.pending) { $('#who').textContent = 'รอการอนุญาต'; notice(res.error); $('#stTitle').classList.remove('skel'); $('#stTitle').textContent = 'ยังใช้งานไม่ได้'; return; }
+    if (!res.ok) { notice(res.error); return; }
+    render(res);
+  } catch (e) { notice('เปิดระบบไม่สำเร็จ: ' + (e.message || e) + ' ลองปิดแล้วเปิดใหม่'); }
+})();
+}
+</script>
+</body>
+</html>
