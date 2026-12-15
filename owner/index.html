@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b2226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SAKISHI HR">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<title>SAKISHI HR</title>
+<meta name="description" content="หน้าสรุปสำหรับเจ้าของร้าน ดูว่าวันนี้พนักงานคนไหนมาแล้ว สาย ลา หรือยังไม่มา สรุปวันทำงาน ชั่วโมง OT รายเดือน และคำนวณเงินเดือนสะสมพร้อมรายการเบิกล่วงหน้า หักค่าเสียหาย และสลิป ข้อมูลเวลาเข้าออกดึงจาก Google Sheets ที่พนักงานตอกบัตรผ่าน LINE โทนสีแดงไวน์และครีม">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e8,#17120f);--card:light-dark(#fffdf9,#221b17);--ink:light-dark(#2b1e1a,#f1e8dc);--ink2:light-dark(#4d3d36,#d4c6b8);--mute:light-dark(#8a7b70,#a8988b);--line:light-dark(#ece3d6,#3a2f29);--wine:light-dark(#8c2a2c,#d0767a);--winebg:light-dark(#f6e6e2,#3b2221);--ok:light-dark(#4f6e5a,#8fb39b);--okbg:light-dark(#e8efe9,#1f2d25);--tanbg:light-dark(#f3eadc,#2e261f);--band:#7b2226}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+input,select{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;width:100%}
+:focus-visible{outline:3px solid #c3a47a;outline-offset:2px}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-top:calc(18px + env(safe-area-inset-top))!important;background-color:var(--band);background-image:radial-gradient(circle at 50% 100%,transparent 9px,rgba(255,255,255,.05) 10px,rgba(255,255,255,.05) 11px,transparent 12px,transparent 15px,rgba(255,255,255,.05) 16px,rgba(255,255,255,.05) 17px,transparent 18px),linear-gradient(180deg,#842629,#5f191c);background-size:36px 18px,100% 100%;color:#fbf3e8;padding:18px 0 54px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:50%;background:#fbf3e8;display:grid;place-items:center;font-size:24px;color:#2b1e1a;flex:none;position:relative;box-shadow:0 0 0 3px rgba(251,243,232,.25)}
+
+.brand b{display:block;font-size:13px;color:#ecd6c8;font-weight:600}.brand span{display:block;font-size:20px;font-weight:600}
+.upd{margin-left:auto;font-size:13px;color:#ecd6c8;text-align:right}
+.upd button{color:#fbf3e8;border:1px solid rgba(251,243,232,.35);border-radius:10px;padding:0 12px;min-height:36px;margin-top:4px}
+.tabs{display:flex;gap:6px;margin-top:18px;overflow-x:auto}
+.tabs button{flex:none;border-radius:999px;padding:0 16px;color:#ecd6c8;border:1px solid rgba(251,243,232,.3)}
+.tabs button[aria-pressed=true]{background:#fbf3e8;color:#7b2226;border-color:#fbf3e8;font-weight:600}
+main{max-width:1040px;margin:-38px auto 40px;padding:0 16px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(30,20,15,.04),0 8px 24px rgba(30,20,15,.06)}
+.h{font-size:13px;color:var(--mute);font-weight:500;margin:0 0 8px}
+h2{font-size:22px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px rgba(30,20,15,.04),0 8px 24px rgba(30,20,15,.06)}
+.stat i{font-style:normal;font-size:13px;color:var(--mute)}.stat b{display:block;font-size:30px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat small{font-size:15px;color:var(--mute);font-weight:500}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.av{width:42px;height:42px;border-radius:50%;background:var(--tanbg);display:grid;place-items:center;font-weight:600;flex:none;color:var(--ink2)}
+.row .nm{flex:1}.row .nm b{display:block}.row .nm span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--tanbg);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.red{background:var(--winebg);color:var(--wine)}
+.mnav{display:flex;align-items:center;gap:8px}.mnav h2{flex:1;text-align:center;font-size:20px}
+.mnav button{width:44px;border-radius:12px;background:var(--tanbg);font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--mute);font-size:13px}
+tr[data-u]{cursor:pointer}tr.sel td{background:var(--tanbg)}
+.big{font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin:12px 0 4px}
+.bars div{flex:1;border-radius:4px 4px 2px 2px;background:#a7b9a9;min-height:4px}
+.bars div.ot{background:#c9ad7f}.bars div.off{background:var(--line)}
+.slip div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.slip .net{border:0;font-size:20px;font-weight:700;padding-top:12px}
+.neg{color:var(--wine)}
+.btn{border-radius:12px;padding:0 16px;background:var(--wine);color:#fff;font-weight:600}
+.btn.ghost{background:var(--tanbg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.msg{border-radius:16px;padding:14px 16px;background:var(--tanbg);color:var(--ink2)}
+.msg.err{background:var(--winebg);color:var(--wine)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b1e1a;color:#fbf3e8;padding:10px 18px;border-radius:12px;z-index:9;max-width:92vw}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <img class="logo" src="icon-192.png" alt="" style="object-fit:cover">
+    <div><b>ซากิชิ · สำหรับเจ้าของ</b><span>SAKISHI HR</span></div>
+    <div class="upd"><div id="upd">กำลังโหลด…</div><button type="button" id="reload">รีเฟรช</button></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-t="today" aria-pressed="true">วันนี้</button>
+    <button type="button" data-t="month" aria-pressed="false">รายเดือน</button>
+    <button type="button" data-t="pay" aria-pressed="false">เงินเดือน</button>
+    <button type="button" data-t="set" aria-pressed="false">พนักงานและตั้งค่า</button>
+  </nav>
+</div></header>
+
+<main>
+  <div class="msg" id="msg" hidden></div>
+  <section class="card" id="login" hidden style="max-width:440px;margin:0 auto;width:100%">
+    <p class="h">เข้าสู่ระบบเจ้าของ</p><h2>ใส่รหัสเจ้าของ</h2>
+    <p class="note">รหัส 8 ตัวที่ได้จากการกด Run ฟังก์ชัน setupOwner ใน Apps Script ใส่ครั้งเดียว แอปจะจำไว้ในเครื่องนี้</p>
+    <form id="loginF" style="display:grid;gap:10px;margin-top:10px"><input id="keyIn" autocomplete="off" autocapitalize="characters" placeholder="เช่น AB12CD34" required style="text-transform:uppercase;letter-spacing:.1em;font-size:20px"><button class="btn">เข้าสู่ระบบ</button></form>
+  </section>
+
+  <section id="v-today" class="view" style="display:grid;gap:14px">
+    <div class="card"><p class="h" id="tdDate"></p><h2>วันนี้ใครมาแล้วบ้าง</h2></div>
+    <div class="stats" id="tdStats"></div>
+    <div class="card" id="tdList"></div>
+  </section>
+
+  <section id="v-month" class="view" hidden style="display:grid;gap:14px">
+    <div class="card mnav"><button type="button" class="mprev" aria-label="เดือนก่อน">‹</button><h2 class="mtitle"></h2><button type="button" class="mnext" aria-label="เดือนถัดไป">›</button></div>
+    <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>มาทำงาน</th><th>สาย</th><th>ลา</th><th>ชั่วโมงรวม</th><th>OT</th></tr></thead><tbody id="mList"></tbody></table></div>
+      <p class="note" style="margin:10px 0 0">แตะชื่อเพื่อดูรายวัน</p></div>
+    <div class="card" id="mDetail" hidden></div>
+  </section>
+
+  <section id="v-pay" class="view" hidden style="display:grid;gap:14px">
+    <div class="card mnav"><button type="button" class="mprev" aria-label="เดือนก่อน">‹</button><h2 class="mtitle"></h2><button type="button" class="mnext" aria-label="เดือนถัดไป">›</button></div>
+    <div class="stats" id="pStats"></div>
+    <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>ชื่อ</th><th>ค่าแรง + OT</th><th>เบิก</th><th>หัก</th><th>เงินพิเศษ</th><th>คงเหลือจ่าย</th><th>สถานะ</th></tr></thead><tbody id="pList"></tbody></table></div>
+      <p class="note" style="margin:10px 0 0">แตะชื่อเพื่อเพิ่มรายการเบิก หักเงิน หรือดูสลิป · ยอดเดือนนี้คิดถึงวันนี้</p></div>
+    <div class="two" id="pDetailWrap" hidden>
+      <div class="card"><p class="h">เงินเดือนสะสม</p><h2 id="pName"></h2><div class="big" id="pBig" style="margin-top:6px"></div><div class="bars" id="pBars"></div><p class="note" id="pBarNote"></p><div class="slip" id="slip"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn ghost" id="copySlip">คัดลอกสลิปส่ง LINE</button><button type="button" class="btn ghost" id="paidBtn"></button></div></div>
+      <div class="card"><p class="h">เพิ่มรายการ</p>
+        <form class="grid" id="itemF">
+          <label>ประเภท<select id="iType"><option value="adv">เบิกล่วงหน้า</option><option value="ded">หักค่าเสียหาย</option><option value="oth">หักอื่นๆ</option><option value="bon">เงินพิเศษ / โบนัส</option></select></label>
+          <label>วันที่<input type="date" id="iDate" required></label>
+          <label>จำนวนเงิน (บาท)<input type="number" id="iAmt" min="1" inputmode="numeric" required></label>
+          <label style="grid-column:1/-1">หมายเหตุ<input id="iNote" maxlength="80" placeholder="เช่น ทำกล่องเสีย 2 แพ็ค"></label>
+          <div><button class="btn">เพิ่ม</button></div>
+        </form>
+        <div id="iList" style="margin-top:12px"></div></div>
+    </div>
+  </section>
+
+  <section id="v-set" class="view" hidden style="display:grid;gap:14px">
+    <div class="card"><p class="h">พนักงาน</p><h2>อนุญาตและค่าแรง</h2>
+      <p class="note">คนที่เปิดเมนูตอกบัตรในไลน์ครั้งแรก จะขึ้นในรายการนี้ ติ๊ก "อนุญาต" แล้วกดบันทึก พนักงานจะตอกบัตรได้ ทุกอย่างบันทึกลง Google Sheets ของคุณ</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>ชื่อเล่น</th><th>อนุญาต</th><th>ค่าแรง/วัน</th><th>ประกันสังคม/เดือน</th><th></th></tr></thead><tbody id="sList"></tbody></table></div></div>
+    <div class="card"><p class="h">เวลาทำงาน</p><h2>ตั้งค่า</h2>
+      <form class="grid" id="cfgF" style="margin-top:10px">
+        <label>เวลาเข้างาน<input type="time" id="cStart"></label>
+        <label>สายได้ไม่เกิน (นาที)<input type="number" id="cGrace" min="0" inputmode="numeric"></label>
+        <label>เวลาเลิกงาน<input type="time" id="cEnd"></label>
+        <label>นับ OT เมื่อเกิน (นาที)<input type="number" id="cOtMin" min="0" inputmode="numeric"></label>
+        <label>ค่า OT/ชั่วโมง (บาท)<input type="number" id="cOtRate" min="0" inputmode="numeric"></label>
+        <label>พักกลางวัน (นาที)<input type="number" id="cBrk" min="0" inputmode="numeric"></label>
+        <label style="display:flex;align-items:center;gap:8px;min-height:46px"><input type="checkbox" id="cSick" style="width:22px;min-height:22px"> ลาป่วยได้ค่าแรง</label>
+        <div><button class="btn">บันทึก</button></div>
+      </form>
+      <p class="note">หักเวลาพักเฉพาะวันที่ทำงานเกิน 5 ชั่วโมง · OT ปัดลงทีละครึ่งชั่วโมง</p></div>
+    <div class="card"><p class="h">เครื่องนี้</p><button type="button" class="btn ghost" id="logout">ออกจากระบบ</button><p class="note">ออกจากระบบแล้ว ข้อมูลที่เก็บไว้ในเครื่องนี้จะถูกลบ</p></div>
+  </section>
+</main>
+<div id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
